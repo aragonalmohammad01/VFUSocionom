@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="has-navbar-fixed-top">
+<head th:replace="common_fragments/header :: header">
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="../../../public/css/font-awesome.min.css"/>
+    <link rel="stylesheet" href="../../../public/css/bulma_custom.min.css"/>
+</head>
+<body>
+
+<nav th:replace="logged_in/vfu_samordnare/fragments/navbar :: nav"></nav>
+
+<main>
+    <section class="section">
+        <div class="container">
+            <h1 class="title">
+                Lägg till verksamhet med antal platser
+            </h1>
+            <hr>
+
+
+            <form action="/vfu-samordnare/add-place/" method="post">
+                <h2 class="subtitle has-text-centered">
+
+                    <span class="has-text-weight-bold has-text-danger">[[${cantDelete}]]</span>
+                </h2>
+                <div class="field is-horizontal">
+                    <div class="field-label is-normal">
+
+                        <label class="label">Lägg till verksamhet</label>
+                    </div>
+                    <div class="field-body">
+                        <div class="field">
+                            <p class="control is-expanded has-icons-left">
+                                <input class="input" type="text" name="unitName" placeholder="Namn på verksamhet" required>
+                                <span class="icon is-small is-left">
+                                 <i class="fa fa-home"></i>
+                           </span>
+                            </p>
+                        </div>
+                        <div class="field">
+                            <p class="control is-expanded has-icons-left has-icons-right">
+                                <input class="input" type="number" name="unitNumberOfSlots" placeholder="Antal platser i verksamheten" min="1" max="50" required>
+                                <span class="icon is-small is-left">
+                                <i class="fa fa-hashtag"></i>
+                            </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="field is-horizontal">
+                    <div class="field-label is-normal">
+                        <label class="label">Kommun</label>
+                    </div>
+                    <div class="field-body has-icons-left">
+                        <div class="field">
+                            <p class="control has-icons-left">
+                         <span class="select">
+                             <select name="unitMunicipality" >
+                              <option  th:each="muni : ${muni_list}" th:text="${muni}"></option>
+                             </select>
+                         </span>
+                                <span class="icon is-small is-left">
+                                 <i class="fa fa-globe"></i>
+                            </span>
+
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field is-horizontal">
+                    <div class="field-label is-normal">
+                        <label class="label">Information om verksamhet</label>
+                    </div>
+                    <div class="field-body has-icons-left">
+                        <div class="field">
+                            <p class="control has-icons-left">
+                         <span class="control">
+                            <textarea class="textarea" name="unitInfo" placeholder="Information"></textarea>
+                         </span>
+                            </p>
+                        </div>
+                    </div>
+
+
+
+                </div>
+                <div class="field is-horizontal">
+                    <div class="field-label">
+                        <!-- Left empty for spacing -->
+                    </div>
+                    <div class="field-body">
+                        <div class="field">
+                            <div class="control">
+                                <button type="submit" class="button is-primary" >
+                                    Lägg till verksamheten med dess platser
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+    <section class="section">
+        <div  class="container">
+            <h1 class="title">
+                Platser
+            </h1>
+            <div class="content">
+                <ul class="is-size-5">
+                    <li> För att ta bort en handledare till en plats, klicka på "Plats" ikonen. I fönstret som öppnas kan du ta bort handledare.</li>
+                    <li> När en handledare läggs till så skickas ett mail till handledaren med ett lösenord</li>
+                    <li> När en student får en handledare så skickas ett mail till studenten</li>
+                    <li> Det går att läsa och uppdatera information om en verksamhet genom att klicka på "Plats" ikonen </li>
+                    <li> Det går att lägga till en och samma handledare på flera platser</li>
+                    <li> Det går att byta namn på verksamheten</li>
+                    <li> Det går <span class="has-text-danger is-size-4">inte</span> att ta bort en verksamhet som har en student </li>
+                    <li> Det går <span class="has-text-danger is-size-4">inte</span> att ta bort en verksamhet som en student har som ett val</li>
+
+
+                </ul>
+            </div>
+            <hr>
+
+            <div class="field">
+                <p class="control has-icons-left">
+                    <input class="input is-medium" onkeyup="searchFunction()" type="text" placeholder="Sök Platsnamn"
+                           id="myInput">
+                    <span class="icon is-small is-left">
+                            <i class="fa fa-search"></i>
+                        </span>
+                </p>
+            </div>
+            <div class="block" id="myBlock">
+                <th:block th:each="unit : ${unit_list}">
+
+                    <article class="message">
+                        <div class="message-header">
+                            <p class="searchTitle">[[${unit.name}]], [[${unit.municipality.name}]]</p>
+
+                            <div class="buttons is-right">
+                                <button class="button is-primary" th:id="'open-change-place-name' + ${unit.id}" name="placeModal" th:value="|${unit.name}@@${unit.municipality.name}|">
+                                    <span>Ändra namnet på verksamhet </span>
+
+                                </button>
+
+                            <form onsubmit="return submitForm(this)" action="/vfu-samordnare/delete-unit/" method="post">
+                                <button type="submit" class="button is-danger " name="unitToDelete" th:value="|${unit.name}@@${unit.municipality.name}|">
+                                    <span>Ta bort verksamheten</span>
+                                    <span class="icon is-small">
+                                 <i class="fa fa-times"></i>
+                                </span>
+                                </button>
+                            </form>
+                            </div>
+
+                            <div class="modal" th:id="'modal4' + ${unit.id}" style="z-index: 5000">
+                                <div class="modal-background" th:id="'bg4' + ${unit.id}"></div>
+                                <div class="modal-card">
+                                    <header class="modal-card-head">
+                                        <p class="modal-card-title">Platssida för [[${unit.name}]], [[${unit.municipality.name}]]</p>
+                                        <button th:id="'span4' + ${unit.id}" class="delete" aria-label="close"></button>
+                                    </header>
+
+                                    <section class="modal-card-body">
+                                        <h2 class="title">
+                                            Verksamhet
+                                        </h2>
+                                        <hr>
+                                        <form class="block" action="/vfu-samordnare/change-name-toPlace/" method="post" th:if="true">
+                                            <span>Name: </span> <input class="input" type="text" name="nameToAdd" placeholder="Namn på verksamhet " required>
+
+
+                                            <br>
+                                            <input type="hidden" name="unit.id" th:value="${unit.id}">
+                                            <input type="hidden" name="unitNameMuni" th:value="|${unit.id}###${unit.municipality.name}|">
+                                            <button type="submit" style="margin-top:20px;" th:if="true" class="button is-primary" name="nameToAdd">
+                                                <span>Ändra namn </span>
+                                            </button>
+                                        </form>
+                                    </section>
+                                    <footer class="modal-card-foot">
+                                        <span></span>
+                                    </footer>
+                                </div>
+                            </div>
+
+
+                        </div>
+
+                        <div class="message-body">
+                            <div class="block"  th:each="place : ${filtered_list}" th:if="${place.unit.id} == ${unit.id} ">
+                                <div class="field has-addons " >
+                                    <p class="control is-expanded"  >
+
+                                        <button class="button is-primary" th:id="'btn' + ${place.id}" name="placeModal" th:value="|${unit.name}@@${unit.municipality.name}|">
+
+                                            <span>Plats</span>
+                                            <span class="icon is-small">
+                                         <i class="fa fa-globe"></i>
+                                     </span>
+                                            <input type="hidden" name="placeId" th:value="${place.id}">
+                                            <input type="hidden" name="unitNameMuni" th:value="|${unit.name}###${unit.municipality.name}|">
+                                        </button>
+
+
+                                        <span>Student: </span><span class="has-text-weight-bold has-text-danger" style="margin-right:100px;" th:if="${not place.student}" > Ingen student</span>
+                                        <span class="has-text-weight-bold has-text-success" style="margin-right:100px;" th:if="${place.student}" >[[${place.student.studentData.name}]]</span>
+
+                                        <button class="button is-primary" th:id="'open-add-handledare-window' + ${place.id}" name="placeModal" th:value="|${unit.name}@@${unit.municipality.name}|">
+                                            <span>Lägg till handledare </span>
+                                            <span class="icon is-small">
+                                         <i class="fa fa-plus"></i>
+                                      </span>
+                                        </button>
+
+                                        Handledare: <span class="has-text-weight-bold has-text-danger" th:if="${not place.handledare}" > Ingen handledare</span>
+                                        <span class="has-text-weight-bold has-text-success" th:if="${place.handledare}" th:each="hand : ${place.handledare}" >[[${hand.name}]], </span>
+
+                                    <form onsubmit="return formDelPlace(this)" style="display:inline-block" action="/vfu-samordnare/delete-one-place/" method="post">
+                                        <input type="hidden" name="unitName" th:value="${unit.name}">
+                                        <input type="hidden" name="unitMunicipality" th:value="${unit.municipality.name}">
+                                        <input type="hidden" name="placeId" th:value="${place.id}">
+
+                                        <button type="submit" class="button is-danger">
+                                            <span>Ta bort platsen</span>
+                                            <span class="icon is-small">
+                                         <i class="fa fa-times"></i>
+                                      </span>
+                                        </button>
+                                    </form>
+                                    </p>
+
+                                    <div class="modal" th:id="'modal' + ${place.id}" style="z-index: 5000">
+                                        <div class="modal-background" th:id="'bg' + ${place.id}"></div>
+                                        <div class="modal-card">
+                                            <header class="modal-card-head">
+                                                <p class="modal-card-title">Platssida för [[${unit.name}]], [[${unit.municipality.name}]]</p>
+                                                <button th:id="'span' + ${place.id}" class="delete" aria-label="close"></button>
+                                            </header>
+
+                                            <section class="modal-card-body">
+                                                <h2 class="title">
+                                                    Handledare
+                                                </h2>
+                                                <hr>
+
+                                                <div th:if="${place.handledare}">
+                                                    <div th:each="hand : ${place.handledare}" style="margin-bottom: 60px">
+                                                        <span>Email: </span> <a th:href="|mailto:${hand.email}|" th:text="${hand.email}" target="_blank" class="has-text-info"></a>
+                                                        <br>
+                                                        <span th:if="${place.handledare}">Namn: [[${hand.name}]]  </span>
+                                                        <br>
+                                                        <form class="block" action="/vfu-samordnare/update-phonenumber/" method="post" th:if="${place.handledare}">
+                                                            <span  th:if="${place.handledare}">Telefonnummer:</span><input th:id="'phoneInput' + ${place.id}" th:if="${place.handledare}" name="phonenumberToUpdate" th:value="${hand.phoneNumber}" style="border-style: 7px solid red"> </input>
+                                                            <span class="field" style="margin-bottom: 5px; border-style: 7px solid blue" >
+                                                            <button type="submit" class="is-small" name="handledareToUpdate" th:value="${hand.email}" >
+                                                                <span class="icon is-small" style="border-style: 7px solid black">
+                                                             <i class="fa fa-floppy-o"></i>
+                                                                    </span>
+                                                            </button>
+                                                        </span>
+                                                        </form>
+
+                                                        <form onsubmit="return submitHandForm(this)" class="block" action="/vfu-samordnare/delete-handledare/" method="post" th:if="${place.handledare}">
+                                                            <input type="hidden" name="placeId" th:value="${place.id}">
+                                                            <button style="margin-top:0px;" type="submit" th:if="${place.handledare}"  th:value="${hand.email}" class="button is-danger" name="handledareToDelete">
+                                                                <span>Ta bort Handledare: [[${hand.name}]] </span>
+
+                                                                <span class="icon is-small">
+                                                 <i class="fa fa-times"></i>
+
+                                            </span>
+
+                                                            </button>
+                                                        </form>
+
+                                                    </div>
+
+
+                                                </div>
+
+
+                                                <h2 th:if="${place.student}" class="title">
+                                                    Student
+                                                </h2>
+                                                <hr>
+
+                                                <span th:if="${place.student}">Email: [[${place.student.email}]]</span>
+                                                <br>
+                                                <span th:if="${place.student}">Namn: [[${place.student.studentData.name}]]  </span>
+                                                <br>
+                                                <span th:if="${place.student}">Telefonnummer: [[${place.student.studentData.phoneNumber}]] </span>
+                                                <h2 class="title">
+                                                    Information om verksamhet
+                                                </h2>
+                                                <form  class="block" action="/vfu-samordnare/updateInfo/" method="post">
+
+                                                    <hr>
+                                                    <span>
+                                                     <textarea class="textarea" name="InfoToUpdate" th:text= "${place.unit.info}"></textarea>
+                                                    <input type="hidden" name="unit.id" th:value="${unit.id}">
+
+                                                </span>
+                                                    <button type="submit" class="button is-primary" >
+                                                        Uppdatera info
+                                                    </button>
+                                                </form>
+                                            </section>
+
+                                            <footer class="modal-card-foot">
+                                                <span></span>
+                                            </footer>
+                                        </div>
+                                    </div>
+
+                                    <div class="modal" th:id="'modal2' + ${place.id}" style="z-index: 5000">
+                                        <div class="modal-background" th:id="'bg2' + ${place.id}"></div>
+                                        <div class="modal-card">
+                                            <header class="modal-card-head">
+                                                <p class="modal-card-title">Platssida för [[${unit.name}]], [[${unit.municipality.name}]]</p>
+                                                <button th:id="'span2' + ${place.id}" class="delete" aria-label="close"></button>
+                                            </header>
+
+                                            <section class="modal-card-body">
+                                                <h2 class="title">
+                                                    Handledare
+                                                </h2>
+                                                <hr>
+                                                <form class="block" action="/vfu-samordnare/add-handledare/" method="post" th:if="true">
+                                                    <span>Email: </span> <input class="input" type="email" name="handledareToAdd" placeholder="Handledare Email" required>
+
+                                                    <span>Namn: </span> <input class="input"  type="text" name="handledareName" placeholder="Handledare Namn" required>
+
+                                                    <span>Telefonnummer: </span> <input class="input"  type="text" name="handledarePhoneNumber" placeholder="Handledare Telefonnummer">
+                                                    <br>
+                                                    <input type="hidden" name="placeId" th:value="${place.id}">
+                                                    <input type="hidden" name="unitNameMuni" th:value="|${unit.name}###${unit.municipality.name}|">
+
+                                                    <button type="submit" style="margin-top:20px;" th:if="true" class="button is-primary" name="handledareToAdd">
+                                                        <span>Lägg till handledare </span>
+                                                    </button>
+                                                </form>
+
+
+
+
+                                            </section>
+
+                                            <footer class="modal-card-foot">
+                                                <span></span>
+                                            </footer>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                            <div class="is-horizontal">
+                                <form style="display:inline-block" action="/vfu-samordnare/add-one-place/" method="post">
+                                    <input type="hidden" name="unitName" th:value="${unit.name}">
+                                    <input type="hidden" name="unitMunicipality" th:value="${unit.municipality.name}">
+                                    <button type="submit" class="button is-primary" name="addOnePlace">
+                                        <span>Lägg till en plats</span>
+                                        <span class="icon is-small">
+                                         <i class="fa fa-plus"></i>
+                                      </span>
+                                    </button>
+                                </form>
+
+                            </div>
+                        </div>
+                    </article>
+
+                </th:block>
+            </div>
+        </div>
+    </section>
+
+
+
+
+</main>
+
+<footer th:replace="common_fragments/footer :: footer"></footer>
+
+
+
+<script>
+function searchFunction() {
+  var input, filter, block, article, td, i;
+
+  input = document.getElementById("myInput");
+  filter = input.value.toUpperCase();
+  block = document.getElementById("myBlock");
+  article = block.getElementsByTagName("article");
+
+  for (i = 0; i < article.length; i++) {
+    td = article[i].getElementsByClassName("searchTitle")[0];
+    if (td) {
+      if (td.innerHTML.toUpperCase().indexOf(filter) > -1) {
+        article[i].style.display = "";
+      } else {
+        article[i].style.display = "none";
+      }
+    }
+  }
+}
+</script>
+<script th:inline="javascript">
+var places = [[${filtered_list}]];
+var places2 = [[${unit_list}]];
+
+for(i = 0; i < places.length; i++){
+
+     var span = document.getElementById("span" + places[i].id);
+     var background = document.getElementById("bg" + places[i].id);
+     var span2 = document.getElementById("span2" + places[i].id);
+     var background2 = document.getElementById("bg2" + places[i].id);
+
+     document.getElementById("btn" + places[i].id).onclick = (function(i){ return function() {
+           var index = i;
+           document.getElementById("modal" + places[index].id).className = "modal is-active";
+        };
+    })(i);
+    document.getElementById("open-add-handledare-window" + places[i].id).onclick = (function(i){ return function() {
+           var index = i;
+           document.getElementById("modal2" + places[index].id).className = "modal is-active";
+        };
+    })(i);
+
+    span.onclick = (function(i){ return function() {
+      var index = i;
+       document.getElementById("modal" + places[index].id).className = "modal";
+    };
+    })(i);
+
+    background.onclick = (function(i){ return function() {
+        var index = i;
+       document.getElementById("modal" + places[index].id).className = "modal";
+    };
+    })(i);
+
+    span2.onclick = (function(i){ return function() {
+      var index = i;
+       document.getElementById("modal2" + places[index].id).className = "modal";
+    };
+    })(i);
+    background2.onclick = (function(i){ return function() {
+        var index = i;
+       document.getElementById("modal2" + places[index].id).className = "modal";
+    };
+    })(i);
+
+    for(j = 0; j < places2.length; j++){
+        //alert(places2.length);
+
+        // try {
+        var background4 = document.getElementById("bg4" + places2[j].id);
+        var span4 = document.getElementById("span4" + places2[j].id);
+
+        document.getElementById("open-change-place-name" + places2[j].id).onclick = (function (j) {
+
+            return function () {
+
+                var index = j;
+
+                document.getElementById("modal4" + places2[index].id).className = "modal is-active";
+
+            };
+        })(j);
+
+        background4.onclick = (function (j) {
+            return function () {
+                var index = j;
+                document.getElementById("modal4" + places2[index].id).className = "modal";
+            };
+        })(j);
+
+        span4.onclick = (function (j) {
+            return function () {
+                var index = j;
+                document.getElementById("modal4" + places2[index].id).className = "modal";
+            };
+        })(j);
+
+        // }
+        //catch(e){
+
+        // }
+
+    }
+}
+</script>
+<script>
+function submitHandForm() {
+    return confirm('Är du säker på att du vill ta bort handledaren?');
+}
+</script>
+<script>
+function formDelPlace() {
+    return confirm('Är du säker på att du vill ta bort platsen och handledare som tillhör till platsen?');
+}
+</script>
+<script>
+function submitForm() {
+    return confirm('Är du säker på att du vill ta bort verksamheten och de handledare som tillhör till verksamheten?');
+}
+</script>
+</body>
+</html>
+

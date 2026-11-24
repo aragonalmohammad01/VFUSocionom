@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="has-navbar-fixed-top">
+<head th:replace="common_fragments/header :: header">
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="../../../../public/css/font-awesome.min.css"/>
+    <link rel="stylesheet" href="../../../../public/css/bulma_custom.min.css"/>
+</head>
+<body>
+
+<nav th:replace="logged_in/admin/fragments/navbar :: nav"></nav>
+
+<main>
+
+    <section class="section">
+        <div class="container">
+            <h1 class="title">
+                Ta bort flera platser
+            </h1>
+            <hr>
+            <h3 class="title is-size-4">
+                Nedan finns en lista över de verksamheter som inte är kopplade till någon student eller handledare
+            </h3>
+            <br>
+            <div class="content is-medium">
+
+                <br>
+
+                <div th:if="${error}" class="notification is-danger is-size-5">
+                    <p th:text="${error_msg}"></p>
+                </div>
+                <form onsubmit="return submitForm(this)" action="/admin/apply_delete_multi_place/" method="post">
+
+                    <div id="vue-choices">
+                        <div class="notification is-danger"
+                             v-if="isDuplicateSelections" v-cloak>Flera val är lika
+                        </div>
+                        <vue-unit-choice v-for="index in numOfSelectionsToShow" :key="index"
+                                         :units="units" :choice-num="index" @select-event="selectEvent">
+                        </vue-unit-choice>
+
+                        <th:block th:each="_,iterStat : ${unitsForRegion}">
+                            <div class="field block" v-if="noscript">
+                                <div class="control has-icons-left">
+                                    <div class="select is-medium">
+                                        <select th:name="|choice${iterStat.count}|">
+                                            <th:block>
+                                                <option> välja plats</option>
+                                            </th:block>
+                                            <option th:each="unit : ${unitsForRegion}" th:value="${unit.id}">
+                                                [[${unit.name}]] ([[${unit.municipality.name}]] kommun)
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <span class="icon is-medium is-left" th:text="${iterStat.count}"></span>
+                                </div>
+                            </div>
+                        </th:block>
+
+                        <div class="field">
+                            <div class="control">
+                                <button type="submit" class="button is-primary is-large" :disabled="notValidSelections">
+                                    Ta bort de valda platser
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <br>
+                <br>
+                <form onsubmit="return submitForm(this)" action="/admin/apply_delete_all_place/" method="post">
+                    <div class="field">
+                        <div class="control">
+                            <button type="submit" class="button is-danger">
+                                Ta bort alla platser
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="common_fragments/footer :: footer"></footer>
+
+<script th:src="'/js/vue.min.js'" src="../../../../public/js/vue.js"></script>
+<script id="unit-choice-template" type="text/x-template">
+    <div class="field block">
+        <div class="control has-icons-left">
+            <div class="select is-medium">
+                <select v-model="selectedUnit" :name="'choice'+choiceNum" @change="selectChange">
+                    <option selected disabled value="" v-if="choiceNum === 1">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 2">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 3">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 4">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 5">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 6">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 7">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 8">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 9">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 10">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 11">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 12">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 13">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 14">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 15">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 16">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 17">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 18">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 19">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 20">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 21">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 22">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 23">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 24">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 25">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 26">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 27">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 28">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 29">Välj ..</option>
+                    <option selected disabled value="" v-else-if="choiceNum === 30">Välj ..</option>
+
+                    <option v-for="unit in units" :value="unit.id">
+                        {{ unit.name }} ({{ unit.municipality.name }} kommun)
+                    </option>
+                </select>
+            </div>
+            <span class="icon is-medium is-left" v-text="choiceNum"></span>
+        </div>
+    </div>
+</script>
+<script th:inline="javascript">
+    function init() {
+        choiceComponent();
+        vueUnits();
+    }
+
+    function choiceComponent() {
+        Vue.component("vue-unit-choice", {
+            props: {
+                choiceNum: {
+                    type: Number,
+                    required: true
+                },
+                units: {
+                    type: Array,
+                    required: true
+                }
+            },
+            template: "#unit-choice-template",
+            data: function () {
+                return {
+                    selectedUnit: ""
+                }
+            },
+            methods: {
+                selectChange: function () {
+                    this.$emit("select-event", this.choiceNum, this.selectedUnit);
+                }
+            }
+        });
+    }
+
+    function vueUnits() {
+        new Vue({
+            el: "#vue-choices",
+            data: {
+                noscript: false,
+                units: [[${unitsForRegion}]],
+                numOfChoices: 0,
+                selections: {}
+            },
+            methods: {
+                selectEvent: function (choiceNum, selectedUnit) {
+                    this.$set(this.selections, choiceNum, selectedUnit);
+                }
+            },
+            computed: {
+                numOfSelectionsToShow: function () {
+                    var numOfSelections = Object.keys(this.selections).length;
+                    if (numOfSelections === 0) {
+                        return 1;
+                    }
+                    return numOfSelections < this.numOfChoices ? numOfSelections + 1 : this.numOfChoices;
+                },
+                selectedAll: function () {
+                    var numOfSelections = Object.keys(this.selections).length;
+                    return numOfSelections === this.numOfChoices;
+                },
+                isDuplicateSelections: function () {
+                    var seen = {};
+                    for (var choiceNum in this.selections) {
+                        var currentValue = this.selections[choiceNum];
+                        if (seen.hasOwnProperty(currentValue)) {
+                            return true;
+                        } else {
+                            seen[currentValue] = true;
+                        }
+                    }
+                    return false;
+                },
+                notValidSelections: function () {
+                    return this.isDuplicateSelections;
+                }
+            },
+            created: function () {
+                var numOfUnits = this.units.length;
+                this.numOfChoices = numOfUnits >= 31 ? 31 : numOfUnits;
+            }
+        });
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+</script>
+<script>
+    function submitForm() {
+        return confirm('Är du säker på att du vill ta bort platser/verksamheter från systemet?');
+    }
+</script>
+</body>
+</html>

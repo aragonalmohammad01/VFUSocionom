@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="has-navbar-fixed-top">
+<head th:replace="common_fragments/header :: header">
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="../../../public/css/font-awesome.min.css"/>
+    <link rel="stylesheet" href="../../../public/css/bulma_custom.min.css"/>
+</head>
+<body>
+<style>
+    #aButton {
+     background:none!important;
+     color:inherit;
+     border:none;
+     padding:0!important;
+     font: inherit;
+     /*border is optional*/
+     cursor: pointer;}
+</style>
+
+<nav th:replace="logged_in/handledare/fragments/navbar :: nav"></nav>
+
+<main>
+    <section class="section">
+        <div class="container">
+            <h1 class="title">
+                Välkommen Handledare
+            </h1>
+            <hr>
+            <div class="content is-medium">
+                <p class="has-text-weight-bold"> Kontaktuppgifter: Student</p>
+                <div class="content is-small">
+                    <div th:each="places : ${listPlace}">
+                        <div  th:if ="${places.getStudent()}!=null">
+
+                    <ul class ="is-size-5">
+                        <li >Namn: [[${places.getStudent().getStudentData().getName()}]]</li>
+                        <li>Email: [[${places.getStudent().getStudentData().getEmail()}]]</li>
+                        <li th:if ="${places.getStudent().getStudentData().getPhoneNumber()}!=''">Telefonnummer: [[${places.getStudent().getStudentData().getPhoneNumber()}]]</li>
+
+                    </ul>
+                        </div>
+                        <div  th:if ="${places.getStudent()}==null">
+                            <ul class ="is-size-5">
+                                <li >Namn: ingen tilldelade student</li>
+                                <li>Email: ingen tilldelade student</li>
+                                <li>Telefonnummer: ingen tilldelade student</li>
+
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div th:id="dynamic_html">
+
+            </div>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container">
+            <h1 class="title">
+                Filer
+            </h1>
+            <hr>
+            <div class="content is-medium">
+                Här kan du se filer som administratör lägger upp.
+            </div>
+            <div th:each="file : ${files}">
+                <form action="/handledare/download-file/" method="post" style="display: inline;">
+                    <button id="aButton" name="fileToDownload" type="submit" th:value="${file}" style="color:blue">[[${file}]]</button>
+                </form>
+
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="common_fragments/footer :: footer"></footer>
+<script th:inline="javascript">
+    document.getElementById("dynamic_html").innerHTML = [[${html_content}]];
+
+</script>
+
+</body>
+</html>

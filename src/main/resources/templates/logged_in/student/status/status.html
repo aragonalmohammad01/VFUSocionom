@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org" class="has-navbar-fixed-top">
+<head th:replace="common_fragments/header :: header">
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="../../../../public/css/font-awesome.min.css"/>
+    <link rel="stylesheet" href="../../../../public/css/bulma_custom.min.css"/>
+</head>
+<body>
+
+<nav th:replace="logged_in/student/fragments/navbar :: nav"></nav>
+
+<main>
+    <section class="section">
+        <div class="container">
+            <div th:id="dynamic_html">
+
+            </div>
+            <h1 class="title">
+                Matchning status
+            </h1>
+            <hr>
+            <div class="content is-medium">
+                <span th:if="${!viewModel.isMatched}">Väntar på matching</span>
+                <span th:if="${viewModel.isMatched}">
+
+                    <p>Platsnamn: [[${viewModel.unitName}]], [[${viewModel.unitMunicipality}]]</p>
+                    <p th:if="${!viewModel.isAssignedSupervisor}">Handledare: Ingen Handledare har tilldelats än</p>
+                    <th:block th:each="supervisor : ${viewModel.supervisors}">
+                        <p>Handledare: [[${supervisor.name}]]</p>
+                        <p>Email/handledare: [[${supervisor.email}]]</p>
+                    </th:block>
+                </span>
+
+            </div>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container">
+            <h1 class="title">
+                Val för VFU-platser
+            </h1>
+            <hr>
+            <div class="content is-medium">
+                <div class="columns">
+                    <div class="column is-narrow has-text-weight-bold">
+                        <th:block th:each="Choice : ${viewModel.getChoices()}">
+                            <p>[[${Choice.getPriorityName()}]]</p>
+                        </th:block>
+                    </div>
+                    <div class="column">
+                        <th:block th:each="choice : ${viewModel.getChoices()}">
+                            <p>[[${choice.getName()}]]</p>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="section">
+        <div class="container">
+            <h1 class="title">
+                Personlig information
+            </h1>
+            <hr>
+            <div class="content is-medium">
+                <div class="field">
+                    <label class="label">Namn</label>
+                    <p class="is-size-5" th:text="${viewModel.name}"></p>
+                </div>
+                <div class="field">
+                    <label class="label">Email</label>
+                    <p class="is-size-5" th:text="${viewModel.email}"></p>
+                </div>
+                <div class="field">
+                    <label class="label">Födelseår</label>
+                    <p class="is-size-5" th:text="${viewModel.yearOfBirth}"></p>
+                </div>
+                <div class="field">
+                    <label class="label">Studieort</label>
+                    <p class="is-size-5" th:text="${viewModel.region}"></p>
+                </div>
+                <div class="field">
+                    <label class="label">Telefonnummer</label>
+                    <p class="is-size-5" th:text="${viewModel.phoneNumber}"></p>
+                </div>
+                <div class="field">
+                    <label class="label">Personligt brev</label>
+                    <div class="control" th:object="${letter}">
+                        <!---TODO need to fix matchinfo fetch method in dbselector--->
+                        <span th:if="${viewModel.isAssignedSupervisor()} == true">
+                        <textarea th:field="*{content}" class="textarea is-medium" rows="10" readonly></textarea>
+                        </span>
+
+                        <span th:if="${viewModel.isAssignedSupervisor()} == false">
+                            <form class="block" action="#" th:action="@{/student/update-letter}"
+                                  method="post" th:object="${letter}">
+                                <hr>
+
+                                <textarea class="textarea is-medium" rows="10" name="stud_pbrev"
+                                      th:field="*{content}"></textarea>
+                                <input type="hidden" name="stud_email" th:field="*{email}">
+
+                                <button type="submit" class="button is-primary">Uppdatera personligt brev</button>
+                            </form>
+
+                            <form onsubmit="return submitForm(this)" action="#" th:action="@{/student/delete-and-start-again}"
+                                      method="post" th:object="${letter}">
+                                <input type="hidden" name="stud_email" th:field="*{email}">
+                                      <br>
+                                    <br>
+                                       <p class="is-size-5">Radera dina val och personliga brev och gör om ansökan</p>
+
+                                        <button type="submit" class="button is-danger" name="startAgain">
+
+                                            <span> Gör om ansökan </span>
+                                            <span class="icon is-small">
+                                     <i class="fa fa-times"></i>
+                                    </span>
+                                        </button>
+                            </form>
+
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="common_fragments/footer :: footer"></footer>
+<script th:inline="javascript">
+    document.getElementById("dynamic_html").innerHTML = [[${html_content}]];
+
+</script>
+
+<script>
+    function submitForm() {
+        return confirm('Är du säker på att du vill radera dina val och personligt brev och göra om ansökan ?');
+    }
+</script>
+
+
+</body>
+</html>

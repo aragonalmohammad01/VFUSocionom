@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="has-navbar-fixed-top">
+<head th:replace="common_fragments/header :: header">
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="../../../../public/css/font-awesome.min.css"/>
+    <link rel="stylesheet" href="../../../../public/css/bulma_custom.min.css"/>
+</head>
+<body>
+
+<div id="navbar-top">
+<nav th:replace="logged_in/admin/fragments/navbar :: nav"></nav>
+</div>
+<main>
+    <section class="section">
+        <div class="container">
+            <h1 class="title">
+                Verifiera matchning
+            </h1>
+            <hr>
+            <div class="content is-medium">
+                <table id="table" class="table is-bordered is-narrow is-hoverable">
+                    <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Verksamhet</th>
+                        <th>Handledare</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="match : ${match_result}">
+                        <td th:text="${match.student.studentData.name}"></td>
+                        <td th:text="|${match.place.unit.name} (Regioner: ${match.place.unit.municipality.getRegionNamesString}, Kommuner:  ${match.place.unit.municipality.name})|"></td>
+                        <td th:if="${match.place.getHandledare} != null" th:text="${match.place.getHandledare[0].email}"></td>
+                        <td th:if="${match.place.getHandledare} == null">
+                            <p class="icon has-text-danger">
+                                <i class="fa fa-lg fa-times"></i>
+                            </p>
+                        </td>
+                    </tr>
+                    </tbody>
+
+                </table>
+                <br>
+                <button class="button is-large is-success"  id="download-button">Ladda ner matchningsresultat</button>
+                <br>
+                <br>
+                <form action="/admin/match/verify-result/" method="post">
+                    <button class="button is-large is-success" type="submit" name="button_clicked" value="okey">Ser bra ut</button>
+                    <button class="button is-large is-danger" type="submit" name="button_clicked" value="cancel">Avbryt</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="common_fragments/footer :: footer"></footer>
+
+
+
+
+<script>
+    function htmlToCSV(html, filename) {
+        var data = [];
+        var rows = document.querySelectorAll("table tr");
+
+        for (var i = 0; i < rows.length; i++) {
+            var row = [], cols = rows[i].querySelectorAll("td, th");
+
+            for (var j = 0; j < cols.length; j++) {
+                row.push(cols[j].innerText);
+            }
+
+            data.push(row.join(";"));
+        }
+
+        downloadCSVFile(data.join("\n"), filename);
+    }
+</script>
+
+
+<script>
+    function downloadCSVFile(csv, filename) {
+        var csv_file, download_link;
+
+        csv_file = new Blob(["\uFEFF"+csv], {type: "text/csv"});
+
+        download_link = document.createElement("a");
+
+        download_link.download = filename;
+
+        download_link.href = window.URL.createObjectURL(csv_file);
+
+        download_link.style.display = "none";
+
+        document.body.appendChild(download_link);
+
+        download_link.click();
+    }
+</script>
+
+<script>
+    document.getElementById("download-button").addEventListener("click", function () {
+        var html = document.querySelector("table").outerHTML;
+        htmlToCSV(html, "matchning.csv");
+    });
+</script>
+
+</body>
+</html>

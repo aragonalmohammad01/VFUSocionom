@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="has-navbar-fixed-top">
+<head th:replace="common_fragments/header :: header">
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="../../../../public/css/font-awesome.min.css"/>
+    <link rel="stylesheet" href="../../../../public/css/bulma_custom.min.css"/>
+</head>
+<body>
+
+<div id="navbar-top">
+    <nav th:replace="logged_in/vfu_samordnare/fragments/navbar :: nav"></nav>
+</div>
+<main>
+    <section class="section">
+        <div class="container">
+            <h1 class="title">
+                Matchade studenter i din region
+            </h1>
+            <hr>
+            <div class="content is-medium">
+                <table id="table" class="table is-bordered is-narrow is-hoverable">
+                    <thead>
+                    <tr>
+                        <th>Personligt brev</th>
+                        <th>Student</th>
+                        <th>Student email</th>
+                        <th>Student mobilnummer</th>
+                        <th>Verksamhet</th>
+                        <th>Handledare</th>
+                        <th>Handledare email</th>
+                        <th>Handledare mobilnummer</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="place : ${places}">
+
+                        <td>
+                            <button class="button is-primary" th:id="'btn' + ${place.id}" name="placeModal">
+
+                                <span>student personligt brev </span>
+
+                                <input type="hidden" name="placeId" th:value="${place.id}">
+
+                            </button>
+                        </td>
+
+
+                        <td th:text="${place.student.studentData.name}"></td>
+                        <td th:text="${place.student.studentData.email}"></td>
+                        <td th:if="${place.student.studentData.phoneNumber} != ''"
+                            th:text="${place.student.studentData.phoneNumber}"></td>
+
+                        <td th:if="${place.student.studentData.phoneNumber} == ''">
+                            <p class="icon has-text-danger">
+                                <i class="fa fa-lg fa-times"></i>
+                            </p>
+
+                        </td>
+
+
+                        <td th:text="|${place.unit.name} (Regioner: ${place.unit.municipality.getRegionNamesString}, Kommuner:  ${place.unit.municipality.name})|"></td>
+
+                        <td th:if="${place.getHandledare} != null"><span
+                                th:each="handledareList, iterStat : ${place.getHandledare}"
+                                th:text="${handledareList.name} + ${!iterStat.last ? ', ' : ''}"></span></td>
+                        <td th:if="${place.getHandledare} != null"><span
+                                th:each="handledareList, iterStat : ${place.getHandledare}"
+                                th:text="${handledareList.email} + ${!iterStat.last ? ', ' : ''}"></span></td>
+
+
+                        <td th:if="${place.getHandledare} == null">
+                            <p class="icon has-text-danger">
+                                <i class="fa fa-lg fa-times"></i>
+                            </p>
+                        </td>
+
+                        <td th:if="${place.getHandledare} == null">
+                            <p class="icon has-text-danger">
+                                <i class="fa fa-lg fa-times"></i>
+                            </p>
+                        </td>
+
+
+                        <td th:if="${place.getHandledare} != null"><span
+                                th:each="handledareList, iterStat : ${place.getHandledare}"
+                                th:if="${handledareList.phoneNumber} != ''"
+                                th:text="${handledareList.phoneNumber} + ${!iterStat.last ? ', ' : ''}"></span></td>
+
+
+                        <div th:if="${place.getHandledare} == null">
+                            <td>
+                                <p class="icon has-text-danger">
+                                    <i class="fa fa-lg fa-times"></i>
+                                </p>
+
+                            </td>
+                        </div>
+
+
+                        <div class="modal" th:id="'modal' + ${place.id}" style="z-index: 5000">
+                            <div class="modal-background" th:id="'bg' + ${place.id}"></div>
+                            <div class="modal-card">
+                                <header class="modal-card-head">
+                                    <p class="modal-card-title">personligt brev</p>
+                                    <button th:id="'span' + ${place.id}" class="delete" aria-label="close"></button>
+                                </header>
+
+                                <section class="modal-card-body">
+
+                                    <h2 class="title">
+                                        personligt brev
+                                    </h2>
+                                    <hr>
+                                    <span>
+                                            <textarea class="textarea" name="InfoToUpdate"
+                                                      th:text="${place.student.personalLetter}"></textarea>
+
+                                        </span>
+
+                                </section>
+
+                                <footer class="modal-card-foot">
+                                    <span></span>
+                                </footer>
+                            </div>
+                        </div>
+
+
+                    </tr>
+                    </tbody>
+
+                </table>
+                <br>
+                <button class="button is-large is-success" id="download-button">Ladda ner matchningsresultat</button>
+                <br>
+                <br>
+
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="common_fragments/footer :: footer"></footer>
+
+
+<script th:inline="javascript">
+    var places = [[${places}]];
+
+    for (i = 0; i < places.length; i++) {
+        var span = document.getElementById("span" + places[i].id);
+        var background = document.getElementById("bg" + places[i].id);
+
+        document.getElementById("btn" + places[i].id).onclick = (function (i) {
+            return function () {
+                var index = i;
+                document.getElementById("modal" + places[index].id).className = "modal is-active";
+            };
+        })(i);
+
+
+        span.onclick = (function (i) {
+            return function () {
+                var index = i;
+                document.getElementById("modal" + places[index].id).className = "modal";
+            };
+        })(i);
+        background.onclick = (function (i) {
+            return function () {
+                var index = i;
+                document.getElementById("modal" + places[index].id).className = "modal";
+            };
+        })(i);
+
+    }
+
+
+</script>
+
+
+<script>
+    function htmlToCSV(html, filename) {
+        var data = [];
+        var rows = document.querySelectorAll("table tr");
+
+        for (var i = 0; i < rows.length; i++) {
+            var row = [], cols = rows[i].querySelectorAll("td, th");
+
+            for (var j = 1; j < cols.length; j++) {
+                row.push(cols[j].innerText);
+            }
+
+            data.push(row.join(";"));
+        }
+
+        downloadCSVFile(data.join("\n"), filename);
+    }
+</script>
+
+
+<script>
+    function downloadCSVFile(csv, filename) {
+        var csv_file, download_link;
+
+        csv_file = new Blob(["\uFEFF" + csv], {type: "text/csv"});
+
+        download_link = document.createElement("a");
+
+        download_link.download = filename;
+
+        download_link.href = window.URL.createObjectURL(csv_file);
+
+        download_link.style.display = "none";
+
+        document.body.appendChild(download_link);
+
+        download_link.click();
+    }
+</script>
+
+<script>
+    document.getElementById("download-button").addEventListener("click", function () {
+        var html = document.querySelector("table").outerHTML;
+        htmlToCSV(html, "matchning.csv");
+    });
+</script>
+
+</body>
+</html>

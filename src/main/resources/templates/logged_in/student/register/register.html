@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org" class="has-navbar-fixed-top">
+<head th:replace="common_fragments/header :: header">
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="../../../../public/css/font-awesome.min.css"/>
+    <link rel="stylesheet" href="../../../../public/css/bulma_custom.min.css"/>
+</head>
+<body>
+
+<nav th:replace="logged_in/student/fragments/navbar :: nav"></nav>
+
+<main>
+    <section class="section">
+        <div class="container">
+
+
+            <div class="content is-medium">
+
+                <div th:id="dynamic_html">
+
+                </div>
+
+                <br>
+                <div class="field">
+                    <label class="label">Namn</label>
+                    <p class="is-size-5" th:text="${viewModel.getName()}"></p>
+                </div>
+                <div class="field">
+                    <label class="label">Email</label>
+                    <p class="is-size-5" th:text="${viewModel.getEmail()}"></p>
+                </div>
+                <div class="field">
+                    <label class="label">Födelseår</label>
+                    <p class="is-size-5" th:text="${viewModel.getYearOfBirth()}"></p>
+                </div>
+                <br>
+                <div id="form-vue">
+                    <form onsubmit="return confirm('Är du säker på att du är klar med ditt brev?')" action="#" th:action="@{/student/register}" method="post" th:object="${studentApplication}">
+                        <input type="hidden" th:field="*{email}">
+                        <div class="field">
+                            <label class="label">Studieort</label>
+                            <p>
+                                Om du av särskilda skäl vill utföra VFU på annan än din egen studieort, logga ut nu och kontakta VFU-ansvarig på HiG.
+                            </p>
+                            <div class="control">
+                                <div class="select is-medium">
+                                    <select name="studieort" v-model="regionSelected" th:field="*{region}">
+                                        <option selected disabled value="">Välj..</option>
+                                        <option th:each="region : ${viewModel.getAllRegions()}" th:value="${region}" th:text="${region}"></option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label class="label">Telefonnummer</label>
+                            <div class="control">
+                                <input class="input is-medium" type="text" name="tfnnummer" placeholder="07..."
+                                       th:field="*{phoneNumber}">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label class="label">Personligt brev</label>
+                            <p>
+                                Max ett A4 där du presenterar och beskriver lite om dig själv, dina tankar om att läsa till socionom och om<br>
+                                du har särskilda intresseområden inom socialt arbete.<br>
+                                Kom ihåg att även skriva dina kontaktuppgifter i brevet.<br>
+                                Obs att breven kan delas med lokala VFU-samordnare på studieorten.
+                            </p>
+                            <div class="control">
+                                <textarea class="textarea is-medium" placeholder="Skriv här..." rows="10" name="pbrev" th:field="*{letterContent}"
+                                          maxlength="10000" v-model="personalLetter"></textarea>
+                            </div>
+                            <p class="help is-pulled-right" v-cloak>{{ personalLetterLength }} / 10000</p>
+                        </div>
+                        <div class="field">
+                            <div class="control">
+
+                                <label for="agree"><input class="is-large" id="agree" type="checkbox" value="agree" v-model="checked" th:field="*{acceptDataProcessing}"/> Jag godkänner att följande uppgifter lagras i systemets databas enligt gällande GDPR. Personuppgifter raderas ur systemet vid kursens slut. </label>
+
+                                <br>
+                                <br>
+                                <button type="submit" class="button is-primary is-large"
+                                        :title="invalidInput ? 'Fyll i fälten först' : ''" :disabled="invalidInput">
+                                    Skicka in
+                                </button>
+
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="common_fragments/footer :: footer"></footer>
+
+<script th:src="'/js/vue.min.js'" src="../../../../public/js/vue.js"></script>
+<script th:inline="javascript">
+    document.getElementById("dynamic_html").innerHTML = [[${viewModel.getHtmlContent()}]];
+
+</script>
+<script>
+function submitForm() {
+    return confirm('Är du säker på att du är färdig med ditt personliga brev? Du kommer ha möjlighet att redigera ditt brev vid ett senare tillfälle.');
+}
+</script>
+<script>
+    function init() {
+        new Vue({
+            el: "#form-vue",
+            data: {
+                regionSelected: "Välj..",
+                personalLetter: "",
+                checked : false
+            },
+            computed: {
+                personalLetterLength: function() {
+                    return this.personalLetter.length;
+                },
+                invalidInput: function() {
+                    return this.regionSelected === "Välj.." || this.personalLetterLength < 2 || this.checked===false ;
+                }
+            }
+        });
+    }
+    window.addEventListener("DOMContentLoaded", init);
+</script>
+
+</body>
+</html>
