@@ -1,7 +1,7 @@
 # VFU-portalen – lokalt grundskelett
 
-Skelettet använder React, Spring Boot och en separat PostgreSQL-databas. Statussidan
-kontrollerar databasanslutningen via Spring Boots hälsoendpoint.
+Skelettet använder React, Spring Boot och en separat PostgreSQL-databas.
+Spring Boots hälsoendpoint kontrollerar databasanslutningen.
 
 ## Starta lokalt
 
