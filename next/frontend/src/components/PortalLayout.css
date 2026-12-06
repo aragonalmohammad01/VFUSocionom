@@ -1,0 +1,107 @@
+.portal-page {
+  --portal-primary: #3c3c78;
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  color: #4a4a4a;
+  font: 1rem/1.5 "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, system-ui, sans-serif;
+}
+
+.portal-container {
+  width: min(1152px, calc(100% - 3rem));
+  margin-inline: auto;
+}
+
+.portal-header {
+  background-color: var(--portal-primary);
+  color: #fff;
+}
+
+.portal-brand {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-block: 3rem;
+}
+
+.portal-brand img {
+  flex: none;
+}
+
+.portal-brand-title,
+.portal-content h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 600;
+  line-height: 1.125;
+}
+
+.portal-brand-subtitle {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.portal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portal-nav a {
+  display: block;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 3px 3px 0 0;
+  color: #ececf4;
+  text-decoration: none;
+}
+
+.portal-nav a:hover,
+.portal-nav a:focus-visible {
+  background: #282853;
+}
+
+.portal-nav a[aria-current="page"] {
+  border-color: #0c0c18;
+  background: #121225;
+  color: #c5e1a5;
+}
+
+.portal-content {
+  flex: 1 0 auto;
+  padding-block: 3rem;
+  font-size: 1.25rem;
+}
+
+.portal-content h1 {
+  color: #363636;
+}
+
+.portal-content hr {
+  height: 1px;
+  margin-block: 1.5rem;
+  border: 0;
+  background: #dbdbdb;
+}
+
+.portal-footer {
+  padding: 1.5rem;
+  background: #f5f5f5;
+  text-align: center;
+}
+
+.portal-footer img {
+  display: block;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+@media (min-width: 600px) {
+  .portal-nav a {
+    padding: 0.6rem 1.25rem;
+    font-size: 1.25rem;
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "vfu-portal-dev",
+  "private": true,
+  "scripts": {
+    "dev": "bash next/scripts/dev.sh"
+  }
+}
