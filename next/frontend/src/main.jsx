@@ -1,15 +1,13 @@
 import { createRoot } from 'react-dom/client';
 import './styles/global.css';
+import PortalLayout from './components/PortalLayout.jsx';
 import LandingPage from './pages/LandingPage.jsx';
-import LoginPage from './pages/LoginPage.jsx';
-import ContactPage from './pages/ContactPage.jsx';
 
-const pages = new Map([
-  ['/', LandingPage],
-  ['/login/', LoginPage],
-  ['/contact/', ContactPage],
-]);
-const pathname = window.location.pathname.replace(/\/?$/, '/');
-const Page = pages.get(pathname) ?? LandingPage;
+const initiallyOpenLogin = /^\/login\/?$/.test(window.location.pathname)
+  || ['#login', '#logga-in'].includes(window.location.hash);
 
-createRoot(document.getElementById('root')).render(<Page />);
+createRoot(document.getElementById('root')).render(
+  <PortalLayout initiallyOpenLogin={initiallyOpenLogin}>
+    <LandingPage />
+  </PortalLayout>,
+);

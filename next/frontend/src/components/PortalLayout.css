@@ -1,5 +1,7 @@
 .portal-page {
   --portal-primary: #3c3c78;
+  --portal-on-primary: #fff;
+  --portal-brand-gap: 1.5rem;
   display: flex;
   min-height: 100vh;
   flex-direction: column;
@@ -12,20 +14,58 @@
   margin-inline: auto;
 }
 
-.portal-header {
+.portal-header,
+.portal-footer {
   background-color: var(--portal-primary);
-  color: #fff;
+  color: var(--portal-on-primary);
 }
 
 .portal-brand {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1.5rem;
+  gap: var(--portal-brand-gap);
   padding-block: 3rem;
 }
 
-.portal-brand img {
-  flex: none;
+.portal-home-link img {
+  display: block;
+}
+
+.portal-login-link {
+  align-self: start;
+  justify-self: end;
+  padding: 0.45rem 1rem;
+  border: 1px solid #a3a3c2;
+  border-radius: 0.625rem;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.portal-login-link:hover {
+  background: #282853;
+}
+
+.portal-login-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 599px) {
+  .portal-page {
+    --portal-brand-gap: 1rem;
+  }
+
+  .portal-brand {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding-block: 1.25rem 2rem;
+  }
+
+  .portal-login-link {
+    grid-area: 1 / 1 / 2 / -1;
+  }
 }
 
 .portal-brand-title,
@@ -40,34 +80,6 @@
   margin: 0;
   font-size: 1.25rem;
   line-height: 1.25;
-}
-
-.portal-nav {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.portal-nav a {
-  display: block;
-  padding: 0.5rem 1rem;
-  border: 1px solid transparent;
-  border-radius: 3px 3px 0 0;
-  color: #ececf4;
-  text-decoration: none;
-}
-
-.portal-nav a:hover,
-.portal-nav a:focus-visible {
-  background: #282853;
-}
-
-.portal-nav a[aria-current="page"] {
-  border-color: #0c0c18;
-  background: #121225;
-  color: #c5e1a5;
 }
 
 .portal-content {
@@ -87,21 +99,25 @@
   background: #dbdbdb;
 }
 
-.portal-footer {
-  padding: 1.5rem;
-  background: #f5f5f5;
+.portal-footer-brand {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--portal-brand-gap) / 2);
+  padding-block: 1.5rem;
   text-align: center;
 }
 
-.portal-footer img {
+.portal-footer-brand img {
   display: block;
-  margin: 0 auto;
   object-fit: contain;
+  opacity: 0.85;
 }
 
-@media (min-width: 600px) {
-  .portal-nav a {
-    padding: 0.6rem 1.25rem;
-    font-size: 1.25rem;
-  }
+.portal-footer-brand .portal-brand-title {
+  font-size: 1.125rem;
+}
+
+.portal-footer-brand .portal-brand-subtitle {
+  margin-top: 0.25rem;
+  font-size: 1rem;
 }

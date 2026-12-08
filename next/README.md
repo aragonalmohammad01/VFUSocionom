@@ -15,12 +15,20 @@ Kommandot startar React och Spring Boot. Med en tillgänglig Docker Compose star
 det även PostgreSQL på port 5433. Om Docker Compose saknas kan du fortfarande
 öppna React-sidorna. Databasfunktionerna kräver en PostgreSQL-instans.
 
-Öppna [VFU-portalen](http://127.0.0.1:5173/). Menyfliken Logga in går till
-React-formuläret på `/login/` och Kontakt går till `/contact/`. Formuläret skickar
-inloggningen till VFU 3.1, som kontrollerar uppgifterna och öppnar rollens sida.
-Starta den lokala 3.1-testkopian i en egen terminal eftersom `npm run dev` startar
-den nya portalen. Formuläret använder port 4567 som standard. Sätt
-`VITE_REFERENCE_URL` när du startar React om 3.1 körs på en annan adress.
+Öppna [VFU-portalen](http://127.0.0.1:5173/) och välj **Logga in** uppe till
+höger. Popupen skickar inloggningen via Spring Boot till VFU 3.1. Vid godkänd
+inloggning öppnas användarens rollsida i 3.1.
+
+Starta den lokala 3.1-testkopian separat. Om du följt den tidigare lokala
+testuppsättningen kan du köra detta i testkopians katalog:
+
+```bash
+java -jar classes/artifacts/projekt_vfu_main_jar/oldVFU.jar
+```
+
+Port 4567 används som standard. Sätt `VFU_REFERENCE_URL` innan du kör
+`npm run dev` om 3.1 använder en annan port. Öppna båda portalerna med samma
+värdnamn, exempelvis `127.0.0.1`, så att webbläsaren kan använda VFU-sessionen.
 
 Du kan även kontrollera
 [backendens hälsosvar](http://127.0.0.1:8081/actuator/health) direkt.

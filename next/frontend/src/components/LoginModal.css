@@ -1,0 +1,102 @@
+.login-modal {
+  box-sizing: border-box;
+  width: min(28rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100% - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 1.5rem;
+  background: #fff;
+  color: #363636;
+  box-shadow: 0 1.5rem 4rem #11112a42;
+  overscroll-behavior: contain;
+}
+
+.login-modal[open] {
+  animation: login-modal-enter 200ms ease-out both;
+}
+
+.login-modal[open][data-closing="true"] {
+  animation: login-modal-exit 160ms ease-in both;
+}
+
+.login-modal::backdrop {
+  background: #18182f78;
+  backdrop-filter: blur(5px);
+  animation: login-backdrop-enter 200ms ease-out both;
+}
+
+.login-modal[data-closing="true"]::backdrop {
+  animation: login-backdrop-exit 160ms ease-in both;
+}
+
+.login-modal-content {
+  padding: clamp(1.25rem, 5vw, 2rem);
+}
+
+.login-modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.login-modal-heading h2 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.login-modal-close {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--portal-primary);
+  font: inherit;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.login-modal-close:hover {
+  background: #eeeef7;
+}
+
+.login-modal-close:focus-visible {
+  outline: 2px solid var(--portal-primary);
+  outline-offset: 2px;
+}
+
+@keyframes login-modal-enter {
+  from { opacity: 0; transform: translateY(0.5rem) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes login-modal-exit {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(0.5rem) scale(0.98); }
+}
+
+@keyframes login-backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes login-backdrop-exit {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-modal[open],
+  .login-modal[open][data-closing="true"],
+  .login-modal::backdrop,
+  .login-modal[data-closing="true"]::backdrop {
+    animation: none;
+  }
+}

@@ -9,6 +9,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/actuator/health': 'http://127.0.0.1:8081',
+      '/api/login': { target: 'http://127.0.0.1:8081', changeOrigin: false },
     },
   },
 });
