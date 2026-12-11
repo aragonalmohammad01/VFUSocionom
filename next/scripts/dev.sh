@@ -52,4 +52,13 @@ backend_pid=$!
 ) &
 frontend_pid=$!
 
-wait -n "$frontend_pid" "$backend_pid"
+# macOS ships Bash 3.2, whose wait command only accepts one PID.
+while kill -0 "$frontend_pid" 2>/dev/null && kill -0 "$backend_pid" 2>/dev/null; do
+  sleep 1
+done
+
+if ! kill -0 "$frontend_pid" 2>/dev/null; then
+  wait "$frontend_pid"
+else
+  wait "$backend_pid"
+fi

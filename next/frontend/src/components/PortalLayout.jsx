@@ -9,7 +9,7 @@ const portalBrand = {
   logoSize: 64,
 };
 
-export default function PortalLayout({ title, initiallyOpenLogin, children }) {
+export default function PortalLayout({ title, initiallyOpenLogin, contentClassName = '', children }) {
   return (
     <div className="portal-page">
       <header className="portal-header">
@@ -25,14 +25,16 @@ export default function PortalLayout({ title, initiallyOpenLogin, children }) {
         </div>
       </header>
 
-      <main className="portal-container portal-content">
-        {title && (
-          <>
-            <h1>{title}</h1>
-            <hr />
-          </>
-        )}
-        {children}
+      <main className={`portal-content ${contentClassName}`}>
+        <div className="portal-container">
+          {title && (
+            <>
+              <h1>{title}</h1>
+              <hr />
+            </>
+          )}
+          {children}
+        </div>
       </main>
 
       <footer className="portal-footer">

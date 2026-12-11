@@ -7,7 +7,7 @@ const initiallyOpenLogin = /^\/login\/?$/.test(window.location.pathname)
   || ['#login', '#logga-in'].includes(window.location.hash);
 
 createRoot(document.getElementById('root')).render(
-  <PortalLayout initiallyOpenLogin={initiallyOpenLogin}>
+  <PortalLayout initiallyOpenLogin={initiallyOpenLogin} contentClassName="landing-background">
     <LandingPage />
   </PortalLayout>,
 );
