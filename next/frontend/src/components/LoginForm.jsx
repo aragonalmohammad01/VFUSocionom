@@ -13,9 +13,10 @@ export default function LoginForm({ closing }) {
     event.preventDefault();
     if (closing || activeRequest.current) return;
 
-    const data = new FormData(event.currentTarget);
-    const email = data.get('email').trim();
-    if (!email) {
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const email = data.get('email');
+    if (!email.trim()) {
       setError('Ange ditt StudentID eller din e-postadress.');
       return;
     }
@@ -35,7 +36,9 @@ export default function LoginForm({ closing }) {
       });
 
       if (response.status === 401) {
-        setError('Fel StudentID, e-postadress eller lösenord.');
+        form.elements.namedItem('password').value = '';
+        setPasswordVisible(false);
+        setError('Felaktiga inloggningsuppgifter, sorry');
       } else if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
         const { redirectUrl } = await response.json();
         if (!redirectUrl) throw new Error('Missing login destination');

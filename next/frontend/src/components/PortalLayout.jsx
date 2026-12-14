@@ -9,7 +9,7 @@ const portalBrand = {
   logoSize: 64,
 };
 
-export default function PortalLayout({ title, initiallyOpenLogin, contentClassName = '', children }) {
+export default function PortalLayout({ title, initiallyOpenLogin, contentClassName = '', accountAction, children }) {
   return (
     <div className="portal-page">
       <header className="portal-header">
@@ -21,7 +21,7 @@ export default function PortalLayout({ title, initiallyOpenLogin, contentClassNa
             <p className="portal-brand-title">{portalBrand.name}</p>
             <p className="portal-brand-subtitle">{portalBrand.university}</p>
           </div>
-          <LoginModal initiallyOpen={initiallyOpenLogin} />
+          {accountAction ?? <LoginModal initiallyOpen={initiallyOpenLogin} />}
         </div>
       </header>
 
