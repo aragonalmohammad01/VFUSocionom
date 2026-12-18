@@ -30,7 +30,7 @@ Vid fel lösenord visas samma felmeddelande som i 3.1. StudentID eller e-postadr
 
 Inloggningen visas i den popup som redan finns i den nya startsidan. Referensen visar inloggningen som en egen HTML-sida. Spring Boot och React kommunicerar via JSON, så exempelvis fel lösenord ger `401` till React, medan den gamla servern skickar tillbaka en HTML-sida med felmeddelandet. Spring Boot byter sessions-ID vid inloggning och ogiltigförklarar hela sessionen vid utloggning.
 
-Vi har jämfört inloggningen och åtkomsten till rollernas startsidor. Själva startsidorna visar roll och konto i den nya portalen. Referensens arbetsflöden på rollernas sidor, till exempel studentens val av VFU-plats, ingår inte i den här ändringen. En ny databas får inget förvalt administratörskonto.
+Studentens startsida visar [ansökningsflödet](studentportalen.md). Administratörens startsida visar även inställningen för antal VFU-önskemål. Samordnarens och handledarens startsidor visar roll och konto.
 
 ## Importera befintliga konton
 
@@ -43,13 +43,14 @@ python3 next/scripts/import-vfu31-accounts.py /sökväg/till/vfu_database.sqlite
 
 Med en separat PostgreSQL-installation kan du använda `psql` direkt och ange dina anslutningsuppgifter. Importen öppnar SQLite-filen för läsning och tar med kontoidentifierare, roller och lösenordshashar från `admin`, `student_data`, `vfu_sam` och `handledare`. Befintliga konton skrivs inte över om importen körs igen. Lägg inte SQLite-filen eller exporterade lösenordshashar i Git.
 
-## Konton för den tillfälliga testportalen
+## Lokala testkonton
 
-Kontona nedan gäller bara i den [tillfälliga lokala testportalen](http://127.0.0.1:5190/login/) medan den körs. De skapas inte av `npm run dev`. Logga ut innan du byter konto.
+Kontona skapas när backend startas med `VFU_DEV_ACCOUNTS=true`. Öppna den [lokala inloggningen](http://127.0.0.1:5173/login/) och logga ut innan du byter konto.
 
 | Roll | StudentID / Email | Lösenord |
 | --- | --- | --- |
 | Student | `student@example.test` | `VFU-test-431!` |
+| Demostudent | `student-demo@example.test` | `VFU-test-431!` |
 | Administratör | `admin@example.test` | `VFU-admin-732!` |
 
 ## Så testade vi

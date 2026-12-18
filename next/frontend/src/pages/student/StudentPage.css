@@ -1,0 +1,173 @@
+.student-page {
+  max-width: 55rem;
+  margin: 0 auto;
+  color: #172e33;
+}
+
+.student-panel {
+  background: #fff;
+  border: 1px solid #d5e0df;
+  border-radius: 0.75rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.student-panel h1,
+.student-section-heading {
+  border-bottom: 1px solid #d5e0df;
+  padding-bottom: 0.8rem;
+  margin: 0 0 1rem;
+}
+
+.student-panel h1 {
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+}
+
+.student-panel h2 {
+  font-size: 1.2rem;
+}
+
+.student-section-heading {
+  margin-top: 1.75rem;
+}
+
+.student-details {
+  display: grid;
+  gap: 0.25rem 1rem;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 1rem 0 1.5rem;
+}
+
+.student-details dt,
+.student-form label {
+  font-weight: 600;
+}
+
+.student-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.student-form {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.student-form p {
+  margin: 0 0 0.35rem;
+}
+
+.student-form :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid #aebfbe;
+  border-radius: 0.35rem;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+
+.student-form textarea {
+  resize: vertical;
+}
+
+.student-form .student-checkbox {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  font-weight: normal;
+}
+
+.student-form .student-checkbox input {
+  margin: 0;
+}
+
+.student-form button,
+.student-restart button {
+  justify-self: start;
+  border: 0;
+  border-radius: 0.4rem;
+  padding: 0.7rem 1rem;
+  color: #fff;
+  background: #006c60;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.student-form button:disabled,
+.student-restart button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.student-form .student-counter {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.student-page :focus-visible {
+  outline: 3px solid #007b70;
+  outline-offset: 3px;
+}
+
+.student-units {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.student-units article {
+  overflow: hidden;
+  border: 1px solid #d5e0df;
+  border-radius: 0.4rem;
+}
+
+.student-units h2 {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  background: #eef4f3;
+  font-size: 1rem;
+}
+
+.student-units p {
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+  white-space: pre-line;
+}
+
+.student-choice {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.student-preferences li {
+  padding: 0.25rem 0;
+}
+
+.student-restart {
+  border-top: 1px solid #d5e0df;
+  margin-top: 1.4rem;
+}
+
+.student-restart .student-danger {
+  background: #a62232;
+}
+
+.student-letter {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.student-message {
+  border: 1px solid #aebfbe;
+  border-radius: 0.4rem;
+  padding: 0.7rem;
+  background: #fff;
+}
+
+.student-message[role="alert"] {
+  border-color: #a62232;
+  color: #8d1d2b;
+}

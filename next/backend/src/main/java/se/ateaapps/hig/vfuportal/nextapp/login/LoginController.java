@@ -57,7 +57,7 @@ class LoginController {
         return destination(loggedIn ? "/login/" : "/");
     }
 
-    private static boolean sameOrigin(HttpServletRequest request) {
+    static boolean sameOrigin(HttpServletRequest request) {
         String origin = request.getHeader(HttpHeaders.ORIGIN);
         URI url = URI.create(request.getRequestURL().toString());
         return origin == null || origin.equals(url.getScheme() + "://" + url.getRawAuthority());
