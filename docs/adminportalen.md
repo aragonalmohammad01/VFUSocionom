@@ -55,3 +55,55 @@ Kör `npm run dev` från projektroten när PostgreSQL finns på port 5433. Skrip
 För denna lokala körning startades en tillfällig PostgreSQL 18.7 på port 5433 eftersom Docker och PostgreSQL inte var installerade. Den ligger under `/tmp/vfu-local-pg` och försvinner när tillfälliga filer rensas. Flyway körde migreringarna V1–V3 och utvecklingskontona skapades.
 
 Backendens inloggnings- och integrationstester för student och admin kördes mot PostgreSQL med `VFU_ADMIN_INTEGRATION_TEST=true VFU_STUDENT_INTEGRATION_TEST=true bash ./gradlew -p next/backend test --rerun-tasks`: 21 tester gick igenom utan fel. I den startade portalen gav startsidan, `/student/` och `/admin/` HTTP 200 och hälsokontrollen svarade `UP`. Studenten loggade in, öppnade ansökningsvyn och fick `403` mot admin-API:t. Admin loggade in, öppnade sin startsida och inställningar, lade till och tog bort en teststudieort och testkommun och fick `403` mot student-API:t. Båda kontona loggades ut. Testuppgifterna för studieort och kommun togs bort efteråt.
+
+## Adminfunktioner byggda den 26 december 2026
+
+Menyn i `next/frontend/src/pages/admin/AdminPage.jsx` följer referensens grupper: **Lägg till**, **Visa**, **Matchning**, **Ta bort** och **Ändra text för användare**. Varje vy hämtar sina användaruppgifter och verksamhetsuppgifter från API:t. De fyra redigerbara sidtexterna och handledarfilerna sparas i PostgreSQL genom migrering V4.
+
+| Referensens område | Funktion i nya portalen | Sida |
+| --- | --- | --- |
+| Studieorter och kommuner | Visa, lägg till och ta bort studieorter och kommunkopplingar. | `/admin/handle-regions/` |
+| Lägg till studenter | Lägg till en student, granska CSV och bekräfta import. Nya studenter får ett eget genererat lösenord. | `/admin/add-students/` |
+| Visa studenter | Antal registrerade och inlämnade, alla e-postadresser, sökning, ansökningsuppgifter, VFU-val, placering och borttagning. | `/admin/show-students/` |
+| Verksamheter och platser | Lägg till verksamhet med kommun och antal platser, sök, ändra namn och information, lägg till eller ta bort plats, reservera plats och placera eller ta bort student. | `/admin/add-place/` |
+| Handledare | Lägg till och ta bort handledare från plats, ändra telefonnummer, visa e-postadresser, sök, exportera CSV och skicka registreringslänkar. | `/admin/add-place/`, `/admin/show_handledare/` |
+| VFU-samordnare | Lägg till med studieort, visa, skicka ny registreringslänk och ta bort. | `/admin/add-vfusam/`, `/admin/show-vfusam/` |
+| Matchning | Statistik per studieort, automatisk förhandsgranskning och CSV, bekräftelse eller avbryt, manuell matchning, platsreservation, borttagning av placering och utskick av besked. | `/admin/match/` |
+| Matchade studenter | Visa och exportera placeringar med beskedsstatus och ta bort placering. | `/admin/matchade_studenter/` |
+| Rensning | Ta bort alla studenter eller handledare, valda oanvända verksamheter eller alla oanvända verksamheter. | `/admin/delete-all/`, `/admin/delete_multi_place/` |
+| Sidtexter | Redigera och förhandsvisa studentens startsida och statussida samt handledarens och samordnarens startsidor. Ladda upp, ladda ner och ta bort handledarfiler. | `/admin/edit/…` |
+
+### Data och regler
+
+Migrering `V4__admin_management.sql` skapar profiler för samordnare och handledare, registreringstoken, sidtexter och handledarfiler. En registreringslänk kan användas en gång och lagras som hash i databasen. Studentlösenord lagras som PBKDF2-hash. Studenter, samordnare och handledare delar konto- och rollmodell med den befintliga inloggningen. Konton och placeringar skapas, ändras och tas bort genom transaktionella serviceklasser och parametriserad SQL.
+
+En verksamhet kan inte tas bort om den finns i ett studentval eller har en placering. En plats med student eller handledare måste först tömmas. Rensningssidan visar endast verksamheter som kan tas bort. Manuell matchning kräver en registrerad student, en ledig och oreserverad plats samt att platsens kommun hör till studentens studieort. Automatisk matchning tar inlämnade studentval i prioritetsordning och söker en möjlig fördelning av lediga platser. Administratören granskar resultatet före bekräftelse. Inga besked skickas vid matchning; utskicket startas separat. Handledare kan se studenter på de platser de är kopplade till.
+
+Sidtexter saneras på servern innan lagring och visning. Handledarfiler är tillgängliga för administratör och handledare. Filstorleken är begränsad till 10 MB. API:erna kräver rätt session och kontrollerar samma ursprung för anropen. CSV-exporten skyddar celler som annars skulle kunna tolkas som formler i kalkylprogram.
+
+### API
+
+| Område | API |
+| --- | --- |
+| Studenter | `GET/POST /api/admin/students`, `GET/DELETE /api/admin/students/{email}`, `POST /api/admin/students/csv/preview`, `POST /api/admin/students/csv/import` |
+| Verksamheter | `GET/POST /api/admin/units`, `PUT/DELETE /api/admin/units/{id}`, `POST /api/admin/units/{id}/places`, `DELETE /api/admin/places/{id}`, `PUT /api/admin/places/{id}/reserved` |
+| Handledare | `GET /api/admin/supervisors`, `POST /api/admin/places/{id}/supervisors`, `DELETE /api/admin/places/{id}/supervisors/{email}`, `PUT /api/admin/supervisors/{email}/phone`, `POST /api/admin/supervisors/{email}/invitation`, `POST /api/admin/supervisors/invitations` |
+| Samordnare | `GET/POST /api/admin/coordinators`, `POST /api/admin/coordinators/{email}/invitation`, `DELETE /api/admin/coordinators/{email}` |
+| Matchning | `GET /api/admin/matching`, `POST /api/admin/matching/confirm`, `POST /api/admin/matching/manual`, `DELETE /api/admin/matching/{email}`, `POST /api/admin/matching/notices` |
+| Rensning | `DELETE /api/admin/cleanup/students`, `DELETE /api/admin/cleanup/supervisors`, `GET /api/admin/cleanup/units`, `POST /api/admin/cleanup/units/delete`, `DELETE /api/admin/cleanup/units/unused` |
+| Sidtexter och filer | `GET/PUT /api/admin/content/{key}`, `GET /api/content/{key}`, `GET /api/content/supervisor-files`, `GET /api/content/supervisor-files/{id}`, `POST /api/admin/supervisor-files`, `DELETE /api/admin/supervisor-files/{id}` |
+| Registrering och handledarvy | `GET/POST /api/activation/{token}`, `GET /api/portal/handledare/places` |
+
+### Lokal körning och drift
+
+Starta med `npm run dev` i projektroten. Använd PostgreSQL enligt `next/compose.yaml` eller anslut en egen databas med `VFU_DB_URL`, `VFU_DB_USER` och `VFU_DB_PASSWORD`. Konton för lokal testning finns i [Inloggning och behörighet](inloggning-och-behorighet.md#lokala-testkonton). `VFU_DEV_ACCOUNTS=true` är endast för utveckling. Utan SMTP-inställningar visar utvecklingsläget lösenord eller registreringslänk för administratören. Produktionsläge kräver `VFU_SMTP_HOST`, `VFU_SMTP_PORT`, `VFU_SMTP_USER`, `VFU_SMTP_PASSWORD`, `VFU_SMTP_FROM` och `VFU_PUBLIC_URL` för utskick. Flyway kör V4 vid start när `VFU_DB_MIGRATE=true`.
+
+ElastX-konfigurationen behöver ange databas, SMTP, publik HTTPS-adress, serverbindning och sessionens säkerhetsinställningar i driftmiljön. Den konfigurationen finns ännu inte i projektet och en driftsättning har inte testats.
+
+### Verifiering och referensens gräns
+
+`npm --prefix next/frontend run build` gick igenom. `VFU_ADMIN_INTEGRATION_TEST=true VFU_STUDENT_INTEGRATION_TEST=true bash ./gradlew -p next/backend test --rerun-tasks` körde 28 tester utan fel mot PostgreSQL. Integrationstesterna omfattar bland annat rollskydd, studentimport, enheter och platser, handledaraktivering, samordnaraktivering, matchning, rensning, sidtexter och filer. Den nya handledarvyn testades med en placerad student.
+
+Den lokala servern startades om med den nya koden. Via Reactserverns proxy loggade ett studentkonto in och fick `403` för sex admin-API:er. Ett adminkonto loggade in och fick `200` från samma sex API:er: studieorter, studenter, verksamheter, samordnare, matchning och sidtext. Adminsidan svarade med `200`.
+
+Referensens adminmallar visar sidorna, formulären och menyerna. `AdminController.java` i den tillgängliga referensen är tom, och 3.1-arkivet med den tidigare serverlogiken finns inte i arbetsytan. Därför är den exakta äldre matchningsalgoritmen och e-posttexten inte verifierbara. Den nya matchningen följer studenternas prioriterade val och de databasregler som finns i projektet. Inga filer i referensens `src/` har ändrats.

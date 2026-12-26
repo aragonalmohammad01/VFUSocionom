@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { portalRequest, withAttachment } from './studentApi.js';
 import { letterLimit, normalizePhone, phoneError, validateLetter } from './studentValidation.js';
+import ManagedContent from '../../components/ManagedContent.jsx';
 import './StudentPage.css';
 
 const endpoint = '/api/student';
@@ -266,6 +267,8 @@ export default function StudentPage() {
         <a href="/student/">Ladda om ansökan</a>
       </>}
       {notice && <p className="student-message" role="status">{notice}</p>}
+      {view?.state === 'NEW' && <ManagedContent contentKey="student_first" />}
+      {view?.state === 'STATUS' && <ManagedContent contentKey="student_status" />}
       {Step && <Step key={version} view={view} submit={submit} saving={saving} />}
       {!view && !error && <p role="status">Laddar ansökan …</p>}
     </div>

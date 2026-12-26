@@ -4,9 +4,11 @@ import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.util.HexFormat;
 
-final class LegacyPassword {
+public final class LegacyPassword {
+    private static final SecureRandom RANDOM = new SecureRandom();
     private LegacyPassword() {}
 
     static boolean matches(String password, String stored) {
@@ -28,6 +30,27 @@ final class LegacyPassword {
             }
         } catch (IllegalArgumentException | GeneralSecurityException e) {
             return false;
+        }
+    }
+
+    public static String newPassword() {
+        byte[] random = new byte[18];
+        RANDOM.nextBytes(random);
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(random);
+    }
+
+    public static String hash(String password) {
+        byte[] salt = new byte[24];
+        RANDOM.nextBytes(salt);
+        int iterations = 120_000;
+        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, 256);
+        try {
+            byte[] hash = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1").generateSecret(spec).getEncoded();
+            return iterations + ":" + HexFormat.of().formatHex(salt) + ":" + HexFormat.of().formatHex(hash);
+        } catch (GeneralSecurityException exception) {
+            throw new IllegalStateException("Lösenordet kunde inte skyddas.", exception);
+        } finally {
+            spec.clearPassword();
         }
     }
 }

@@ -4,11 +4,13 @@ import './styles/global.css';
 import PortalLayout from './components/PortalLayout.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import RoleHomePage from './pages/RoleHomePage.jsx';
+import ActivationPage from './pages/ActivationPage.jsx';
 
 const path = window.location.pathname;
-const role = /^\/(admin|student|vfu-samordnare|handledare)\/?$/.exec(path)?.[1];
+const role = /^\/(admin|student|vfu-samordnare|handledare)(?:\/.*)?$/.exec(path)?.[1];
 const initiallyOpenLogin = /^\/login\/?$/.test(path)
   || ['#login', '#logga-in'].includes(window.location.hash);
+const activationToken = /^\/activate\/([A-Za-z0-9_-]{43})\/?$/.exec(path)?.[1];
 
 function Portal() {
   useEffect(() => {
@@ -32,7 +34,7 @@ function Portal() {
     return () => request.abort();
   }, []);
 
-  return role ? <RoleHomePage role={role} /> : (
+  return activationToken ? <ActivationPage token={activationToken} /> : role ? <RoleHomePage role={role} /> : (
     <PortalLayout initiallyOpenLogin={initiallyOpenLogin} contentClassName="landing-background">
       <LandingPage />
     </PortalLayout>

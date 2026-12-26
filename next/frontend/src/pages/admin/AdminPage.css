@@ -8,8 +8,13 @@
 
 .admin-page > p { margin: 0; }
 
-.admin-navigation { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; }
+.admin-navigation { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.75rem 1.5rem; }
 .admin-navigation a { color: #245c76; font-weight: 600; }
+.admin-navigation summary { color: #245c76; font-weight: 600; cursor: pointer; }
+.admin-navigation details { position: relative; }
+.admin-navigation details > div { position: absolute; z-index: 5; display: grid; gap: 0.55rem; min-width: 17rem;
+  padding: 0.8rem; border: 1px solid #d5e0df; border-radius: 0.4rem; background: #fff;
+  box-shadow: 0 0.3rem 0.9rem #172e3320; }
 
 .admin-panel {
   padding: clamp(1rem, 3vw, 2rem);
@@ -22,6 +27,9 @@
 .admin-panel > p { margin: 0.5rem 0; }
 .admin-form { display: grid; gap: 0.4rem; margin-block: 1.25rem; }
 .admin-form label { font-weight: 600; }
+.admin-form > input { width: 100%; max-width: 32rem; box-sizing: border-box; padding: 0.65rem; border: 1px solid #aebfbe; border-radius: 0.35rem; font: inherit; }
+.admin-form > :is(select, textarea) { width: 100%; max-width: 32rem; box-sizing: border-box; padding: 0.65rem; border: 1px solid #aebfbe; border-radius: 0.35rem; font: inherit; }
+.admin-form > button { justify-self: start; }
 .admin-form-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .admin-form-row input {
   flex: 1 1 15rem;
@@ -56,6 +64,19 @@
 .admin-municipalities li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .admin-error { color: #9c2c36; }
 .admin-success { color: #006c60; }
+.admin-item-list { display: grid; gap: 0.5rem; padding: 0; list-style: none; }
+.admin-item-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.admin-detail { margin-top: 1.5rem; padding: 1rem; border: 1px solid #d5e0df; border-radius: 0.5rem; }
+.admin-detail dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
+.admin-detail dt { font-weight: 600; }
+.admin-detail dd { margin: 0; }
+.admin-letter { white-space: pre-wrap; }
+.admin-table-wrap { overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; }
+.admin-table :is(th, td) { padding: 0.5rem; border-bottom: 1px solid #d5e0df; text-align: left; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+.admin-inline-form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.admin-inline-form input { padding: 0.5rem; border: 1px solid #aebfbe; border-radius: 0.35rem; font: inherit; }
 
 @media (max-width: 599px) {
   .admin-region-heading button, .admin-form-row button { width: 100%; }
