@@ -43,4 +43,4 @@ Kommandot för `JAVA_HOME` utgår från Microsoft OpenJDK. Ange sökvägen till 
 
 ## Inloggning och behörighet
 
-[Studentportalen](../docs/studentportalen.md) beskriver registrering, VFU-val, status, API och tester. [Inloggning och behörighet](../docs/inloggning-och-behorighet.md) beskriver sessioner, kontoimport och lokala testkonton.
+[Studentportalen](../docs/studentportalen.md) beskriver registrering, VFU-val, status, API och tester. [Adminportalen](../docs/adminportalen.md) beskriver adminfunktioner och lokala tester. [Inloggning och behörighet](../docs/inloggning-och-behorighet.md) beskriver sessioner, kontoimport och lokala testkonton.

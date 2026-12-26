@@ -46,4 +46,12 @@ Administratören hanterar studieorter och kommuner på `/admin/`. Vyn visar alla
 
 Skrivningar returnerar `204`. Ogiltiga namn ger `400`, saknad session `401`, fel roll `403`, saknat objekt `404` och en upptagen eller redan tillagd post `409`.
 
-Frontendbygget och de ordinarie backendtesterna gick igenom med `npm --prefix next/frontend run build`, `node --test next/frontend/src/pages/student/studentValidation.test.js` och `bash ./gradlew -p next/backend test`. Integrationstestet `AdminRegionIntegrationTest` är tillagt för behörighet, tillägg, delade kommuner och skydd vid borttagning. Det kräver en lokal PostgreSQL på port 5433 och körs med `VFU_ADMIN_INTEGRATION_TEST=true bash ./gradlew -p next/backend test`. PostgreSQL fanns inte tillgänglig vid denna körning, så integrationstestet kördes inte.
+Frontendbygget och de ordinarie backendtesterna gick igenom med `npm --prefix next/frontend run build`, `node --test next/frontend/src/pages/student/studentValidation.test.js` och `bash ./gradlew -p next/backend test`. Integrationstestet `AdminRegionIntegrationTest` täcker behörighet, tillägg, delade kommuner och skydd vid borttagning. Det körs med `VFU_ADMIN_INTEGRATION_TEST=true bash ./gradlew -p next/backend test` när PostgreSQL finns på port 5433.
+
+## Lokal körning och test den 26 december 2026
+
+Kör `npm run dev` från projektroten när PostgreSQL finns på port 5433. Skriptet bygger och startar Spring Boot på port 8081 och React på port 5173. Öppna `http://127.0.0.1:5173/` och välj **Logga in**. Med Docker Compose tillgängligt startar skriptet PostgreSQL enligt `next/compose.yaml`. Testkontona finns i [Inloggning och behörighet](inloggning-och-behorighet.md#lokala-testkonton).
+
+För denna lokala körning startades en tillfällig PostgreSQL 18.7 på port 5433 eftersom Docker och PostgreSQL inte var installerade. Den ligger under `/tmp/vfu-local-pg` och försvinner när tillfälliga filer rensas. Flyway körde migreringarna V1–V3 och utvecklingskontona skapades.
+
+Backendens inloggnings- och integrationstester för student och admin kördes mot PostgreSQL med `VFU_ADMIN_INTEGRATION_TEST=true VFU_STUDENT_INTEGRATION_TEST=true bash ./gradlew -p next/backend test --rerun-tasks`: 21 tester gick igenom utan fel. I den startade portalen gav startsidan, `/student/` och `/admin/` HTTP 200 och hälsokontrollen svarade `UP`. Studenten loggade in, öppnade ansökningsvyn och fick `403` mot admin-API:t. Admin loggade in, öppnade sin startsida och inställningar, lade till och tog bort en teststudieort och testkommun och fick `403` mot student-API:t. Båda kontona loggades ut. Testuppgifterna för studieort och kommun togs bort efteråt.
