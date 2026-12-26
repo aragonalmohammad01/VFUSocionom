@@ -4,7 +4,7 @@
 
 Arbetet med adminportalen sker i branchen `feature/admin`. Branchen skapades från `origin/feature/student` den 26 december 2026. Därmed ingår den befintliga landningssidan, inloggningen och studentportalen som utgångspunkt.
 
-Den nya adminfunktionen ska utvecklas i `next/` med React, Spring Boot och PostgreSQL. Projektets övriga kod används som referens. Inga ändringar i adminfunktionen har gjorts ännu.
+Den nya adminfunktionen utvecklas i `next/` med React, Spring Boot och PostgreSQL. Projektets övriga kod används som referens.
 
 Fortsatta ändringar i adminportalen dokumenteras här tillsammans med genomförande och tester.
 
@@ -27,3 +27,23 @@ I `next/` finns admininloggning, rollkontroll och inställningen för högsta an
 Vi börjar implementationen med **studieorter och kommuner**. Studentportalen använder redan dessa uppgifter för att visa verksamheter. Första leveransen omfattar en adminvy i React, ett rollskyddat API i Spring Boot och lagring i de befintliga PostgreSQL-tabellerna. Därefter tar vi studenter, verksamheter och platser, samordnare, matchning, rensning och sidtexter i den ordningen. Varje område dokumenteras och testas innan nästa påbörjas.
 
 Ansvar delas mellan Reacts vyer och API-anrop, Spring Boots behörighetskontroll och affärsregler samt repositoryklasser för databasfrågor. Vi håller varje del avgränsad enligt SoC och SRP och väljer den enklaste lösningen som täcker referensfunktionen enligt KISS och YAGNI.
+
+## Studieorter och kommuner
+
+Administratören hanterar studieorter och kommuner på `/admin/`. Vyn visar alla studieorter och deras kommuner. Administratören kan lägga till och ta bort studieorter, lägga till kommuner i en studieort och ta bort kommuner från en studieort. Namn får innehålla minst två bokstäver och högst 100 tecken. Inmatningen trimmas innan den sparas. Samma kommun kan kopplas till flera studieorter, som i referensens datamodell.
+
+Ändringarna sparas i de befintliga PostgreSQL-tabellerna `study_regions`, `municipalities` och `region_municipalities`. När en studieort tas bort försvinner dess kopplingar till kommunerna. En kommun tas bort ur databasen först när ingen studieort längre använder den. Borttagning stoppas om en verksamhet använder kommunen eller en studentansökan använder studieorten.
+
+`AdminRegionController` kontrollerar att sessionen har administratörsrollen. `RegionService` hanterar reglerna och transaktionerna. `RegionRepository` kör parametriserade SQL-frågor. Reactkomponenten `AdminRegions` visar data från API:t och skickar ändringarna. Inga studieorter eller kommuner är hårdkodade i produktionskoden.
+
+| Metod | Sökväg | Funktion |
+| --- | --- | --- |
+| GET | `/api/admin/regions` | Hämtar studieorter och kommuner |
+| POST | `/api/admin/regions` | Lägger till en studieort |
+| DELETE | `/api/admin/regions/{regionId}` | Tar bort en studieort |
+| POST | `/api/admin/regions/{regionId}/municipalities` | Lägger till eller kopplar en kommun |
+| DELETE | `/api/admin/regions/{regionId}/municipalities/{municipalityId}` | Tar bort en kommunkoppling |
+
+Skrivningar returnerar `204`. Ogiltiga namn ger `400`, saknad session `401`, fel roll `403`, saknat objekt `404` och en upptagen eller redan tillagd post `409`.
+
+Frontendbygget och de ordinarie backendtesterna gick igenom med `npm --prefix next/frontend run build`, `node --test next/frontend/src/pages/student/studentValidation.test.js` och `bash ./gradlew -p next/backend test`. Integrationstestet `AdminRegionIntegrationTest` är tillagt för behörighet, tillägg, delade kommuner och skydd vid borttagning. Det kräver en lokal PostgreSQL på port 5433 och körs med `VFU_ADMIN_INTEGRATION_TEST=true bash ./gradlew -p next/backend test`. PostgreSQL fanns inte tillgänglig vid denna körning, så integrationstestet kördes inte.

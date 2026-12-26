@@ -1,0 +1,62 @@
+.admin-page {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 62rem;
+  margin-inline: auto;
+  color: #172e33;
+}
+
+.admin-page > p { margin: 0; }
+
+.admin-navigation { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; }
+.admin-navigation a { color: #245c76; font-weight: 600; }
+
+.admin-panel {
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid #d5e0df;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.admin-panel h2 { margin: 0 0 0.75rem; font-size: 1.35rem; }
+.admin-panel > p { margin: 0.5rem 0; }
+.admin-form { display: grid; gap: 0.4rem; margin-block: 1.25rem; }
+.admin-form label { font-weight: 600; }
+.admin-form-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.admin-form-row input {
+  flex: 1 1 15rem;
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid #aebfbe;
+  border-radius: 0.35rem;
+  color: inherit;
+  font: inherit;
+}
+
+.admin-panel button {
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: #006c60;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-panel button.admin-danger { background: #9c2c36; }
+.admin-panel button:disabled { opacity: 0.6; cursor: default; }
+.admin-page :focus-visible { outline: 3px solid #007b70; outline-offset: 3px; }
+.admin-region-list { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.admin-region { padding: 1rem; border: 1px solid #d5e0df; border-radius: 0.5rem; }
+.admin-region-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.75rem; }
+.admin-region h3 { margin: 0; font-size: 1.2rem; }
+.admin-region h3 span { font-size: 1rem; font-weight: normal; }
+.admin-municipalities { display: grid; gap: 0.5rem; padding: 0; list-style: none; }
+.admin-municipalities li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.admin-error { color: #9c2c36; }
+.admin-success { color: #006c60; }
+
+@media (max-width: 599px) {
+  .admin-region-heading button, .admin-form-row button { width: 100%; }
+}

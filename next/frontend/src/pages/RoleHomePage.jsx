@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import PortalLayout from '../components/PortalLayout.jsx';
 import StudentPage from './student/StudentPage.jsx';
-import StudentSettings from './student/StudentSettings.jsx';
+import AdminPage from './admin/AdminPage.jsx';
 
 export default function RoleHomePage({ role }) {
   const [home, setHome] = useState(null);
@@ -56,8 +56,8 @@ export default function RoleHomePage({ role }) {
   return (
     <PortalLayout title={role === 'student' ? undefined : home?.title} accountAction={accountAction}>
       {error && <p role="alert">{error}</p>}
-      {home && (role === 'student' ? <StudentPage /> : <p>{home.email}</p>)}
-      {home && role === 'admin' && <StudentSettings />}
+      {home && (role === 'student' ? <StudentPage />
+        : role === 'admin' ? <AdminPage email={home.email} /> : <p>{home.email}</p>)}
       {!home && !error && <p role="status">Laddar sidan…</p>}
     </PortalLayout>
   );
