@@ -7,6 +7,7 @@ import AdminSupervisors from './AdminSupervisors.jsx';
 import AdminMatching from './AdminMatching.jsx';
 import AdminCleanup from './AdminCleanup.jsx';
 import AdminContent from './AdminContent.jsx';
+import AdminNavigation from './AdminNavigation.jsx';
 import './AdminPage.css';
 
 const contentRoutes = {
@@ -43,37 +44,7 @@ export default function AdminPage({ email }) {
   return (
     <div className="admin-page">
       <p>Inloggad som {email}</p>
-      <nav className="admin-navigation" aria-label="Adminfunktioner">
-        <a href="/admin/">Översikt</a>
-        <details><summary>Lägg till</summary><div>
-          <a href="/admin/handle-regions/">Studieorter och kommuner</a>
-          <a href="/admin/add-students/">Studenter</a>
-          <a href="/admin/add-place/">Verksamheter, platser och handledare</a>
-          <a href="/admin/add-vfusam/">VFU-samordnare</a>
-        </div></details>
-        <details><summary>Visa</summary><div>
-          <a href="/admin/show-students/">Studenter</a>
-          <a href="/admin/show_handledare/">Handledare</a>
-          <a href="/admin/show-vfusam/">VFU-samordnare</a>
-          <a href="/admin/matchade_studenter/">Matchade studenter</a>
-        </div></details>
-        <a href="/admin/match/">Matchning</a>
-        <details><summary>Ta bort</summary><div>
-          <a href="/admin/delete-all/">Studenter och handledare</a>
-          <a href="/admin/delete_multi_place/">Flera platser</a>
-        </div></details>
-        <details><summary>Ändra text för användare</summary><div>
-          <a href="/admin/edit/show_edit_student_main/">Student förstasida</a>
-          <a href="/admin/edit/show_edit_student_main_preview/">Student förstasida – förhandsvisning</a>
-          <a href="/admin/edit/show_edit_student_status/">Student status</a>
-          <a href="/admin/edit/show_edit_student_status_preview/">Student status – förhandsvisning</a>
-          <a href="/admin/edit/show_edit_handledare_main/">Handledare förstasida och filer</a>
-          <a href="/admin/edit/show_edit_handledare_main_preview/">Handledare – förhandsvisning</a>
-          <a href="/admin/edit/show_edit_VFU_samordnare_main/">VFU-samordnare förstasida</a>
-          <a href="/admin/edit/show_edit_VFU_samordnare_main_preview/">VFU-samordnare – förhandsvisning</a>
-        </div></details>
-        {path === '/admin' && <a href="#student-installningar">VFU-önskemål</a>}
-      </nav>
+      <AdminNavigation path={path} />
       {page}
     </div>
   );

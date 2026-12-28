@@ -107,3 +107,13 @@ ElastX-konfigurationen behöver ange databas, SMTP, publik HTTPS-adress, serverb
 Den lokala servern startades om med den nya koden. Via Reactserverns proxy loggade ett studentkonto in och fick `403` för sex admin-API:er. Ett adminkonto loggade in och fick `200` från samma sex API:er: studieorter, studenter, verksamheter, samordnare, matchning och sidtext. Adminsidan svarade med `200`.
 
 Referensens adminmallar visar sidorna, formulären och menyerna. `AdminController.java` i den tillgängliga referensen är tom, och 3.1-arkivet med den tidigare serverlogiken finns inte i arbetsytan. Därför är den exakta äldre matchningsalgoritmen och e-posttexten inte verifierbara. Den nya matchningen följer studenternas prioriterade val och de databasregler som finns i projektet. Inga filer i referensens `src/` har ändrats.
+
+## Ny navigering i adminportalen
+
+Adminmenyn har byggts om efter det React-exempel som användaren skickade. `AdminNavigation.jsx` innehåller menygrupper och länkar med rubrik och kort beskrivning. `AdminPage.jsx` använder komponenten för alla adminvyer. Menyn byggs med projektets React och CSS; inga paket från shadcn/ui, Next.js, Tailwind eller ett ikonbibliotek har lagts till.
+
+På bred skärm visas **Översikt**, **Lägg till**, **Visa**, **Matchning**, **Ta bort** och **Ändra text för användare** i en horisontell meny. **VFU-önskemål** visas på översiktssidan. Menygrupperna öppnas med en knapp och visar länkar med beskrivningar. Aktiv sida markeras. Menyn kan användas med tangentbord, stängs med Escape och stängs när användaren klickar utanför den.
+
+Vid skärmbredder under 1100 pixlar visas en knapp med hamburgersymbol och texten **Meny**. Den öppnar en lodrät meny där grupperna fälls ut i sidans flöde. Samma länkar används på bred och smal skärm. Knappen visar sitt öppna läge med `aria-expanded` och har en tydlig fokusmarkering.
+
+Ändringen är byggd med `npm --prefix next/frontend run build`.
